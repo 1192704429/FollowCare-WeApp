@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medlink.comm.basic.mapper.EchartsMapper">
+
+    <select id="countUserByRoleType" resultType="com.medlink.comm.vo.EchartsDataVO">
+        SELECT CASE role_type WHEN 'admin' THEN '管理员' WHEN 'doctor' THEN '医生' ELSE '未知' END AS name, COUNT(id) AS value
+        FROM sys_user 
+        WHERE 1=1 
+        <if test="roleType != null and roleType != -1">
+            AND role_type = #{roleType}
+        </if> 
+        GROUP BY role_type
+    </select>
+
+    <select id="countPatientByGender" resultType="com.medlink.comm.vo.EchartsDataVO">
+        SELECT CASE gender WHEN 0 THEN '女' WHEN 1 THEN '男' ELSE '未知' END AS name, COUNT(id) AS value 
+        FROM mini_patient 
+        WHERE 1=1 
+        <if test="gender != null and gender != -1">
+            AND gender = #{gender}
+        </if> 
+        GROUP BY gender
+    </select>
+
+    <select id="countMedicalRecordByStatus" resultType="com.medlink.comm.vo.EchartsDataVO">
+        SELECT CASE status WHEN 0 THEN '进行中' WHEN 1 THEN '已完成' ELSE '未知' END AS name, COUNT(id) AS value 
+        FROM medical_record 
+        WHERE 1=1 
+        <if test="startTime != null">
+            AND visit_date &gt;= #{startTime}
+        </if> 
+        <if test="endTime != null">
+            AND visit_date &lt;= #{endTime}
+        </if> 
+        <if test="status != null and status != -1">
+            AND status = #{status}
+        </if> 
+        GROUP BY status
+    </select>
+
+    <select id="countPushTemplateByApproveStatus" resultType="com.medlink.comm.vo.EchartsDataVO">
+        SELECT CASE approve_status WHEN 0 THEN '待审核' WHEN 1 THEN '已通过' WHEN 2 THEN '已拒绝' ELSE '未知' END AS name, COUNT(id) AS value 
+        FROM push_template 
+        WHERE 1=1 
+        <if test="approveStatus != null and approveStatus != -1">
+            AND approve_status = #{approveStatus}
+        </if> 
+        GROUP BY approve_status
+    </select>
+
+    <select id="countPushRecordByReadStatus" resultType="com.medlink.comm.vo.EchartsDataVO">
+        SELECT CASE read_status WHEN 0 THEN '未读' WHEN 1 THEN '已读' ELSE '未知' END AS name, COUNT(id) AS value 
+        FROM push_record 
+        WHERE 1=1 
+        <if test="startTime != null">
+            AND push_time &gt;= #{startTime}
+        </if> 
+        <if test="endTime != null">
+            AND push_time &lt;= #{endTime}
+        </if> 
+        <if test="readStatus != null and readStatus != -1">
+            AND read_status = #{readStatus}
+        </if> 
+        GROUP BY read_status
+    </select>
+
+    <select id="countConsultRecordByReplyStatus" resultType="com.medlink.comm.vo.EchartsDataVO">
+        SELECT CASE reply_status WHEN 0 THEN 'AI已回复' WHEN 1 THEN '待医生回复' WHEN 2 THEN '医生已回复' ELSE '未知' END AS name, COUNT(id) AS value 
+        FROM consult_record 
+        WHERE 1=1 
+        <if test="startTime != null">
+            AND create_time &gt;= #{startTime}
+        </if> 
+        <if test="endTime != null">
+            AND create_time &lt;= #{endTime}
+        </if> 
+        <if test="replyStatus != null and replyStatus != -1">
+            AND reply_status = #{replyStatus}
+        </if> 
+        GROUP BY reply_status
+    </select>
+
+</mapper>

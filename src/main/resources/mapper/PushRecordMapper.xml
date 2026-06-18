@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medlink.comm.module.push_record.mapper.PushRecordMapper">
+
+    <sql id="whereCondition">
+        <where>
+            <if test="entity.id != null">
+                AND pushRecord.id = #{entity.id}
+            </if>
+            <if test="entity.readStatus != null">
+                AND pushRecord.read_status = #{entity.readStatus}
+            </if>
+            <if test="entity.realName != null and entity.realName != ''">
+                AND miniPatient.real_name LIKE CONCAT('%', #{entity.realName}, '%')
+            </if>
+            <!-- 通过就诊ID或患者ID查询推送记录 -->
+            <choose>
+                <when test="entity.recordId != null and entity.patientId != null">
+                    <!-- 同时传入recordId和patientId时，查询该就诊记录或该患者的所有推送记录 -->
+                    AND (patientTemplateBind.record_id = #{entity.recordId} OR pushRecord.patient_id = #{entity.patientId})
+                </when>
+                <when test="entity.recordId != null">
+                    <!-- 只传入recordId时，查询该就诊记录绑定的模版产生的推送记录 -->
+                    AND patientTemplateBind.record_id = #{entity.recordId}
+                </when>
+                <when test="entity.patientId != null">
+                    <!-- 只传入patientId时，查询该患者的所有推送记录 -->
+                    AND pushRecord.patient_id = #{entity.patientId}
+                </when>
+            </choose>
+        </where>
+    </sql>
+
+    <!-- 分页查询 -->
+    <select id="pageQuery" resultType="com.medlink.comm.module.push_record.entity.PushRecord">
+        SELECT pushRecord.*
+        , patientTemplateBind.bind_no AS bindNo
+        , miniPatient.real_name AS realName
+        , pushTemplate.template_name AS templateName
+        , pushTemplateItem.stage_name AS stageName
+        FROM push_record pushRecord
+        LEFT JOIN patient_template_bind patientTemplateBind ON pushRecord.bind_id = patientTemplateBind.id
+        LEFT JOIN mini_patient miniPatient ON pushRecord.patient_id = miniPatient.id
+        LEFT JOIN push_template pushTemplate ON patientTemplateBind.template_id = pushTemplate.id
+        LEFT JOIN push_template_item pushTemplateItem ON pushTemplateItem.template_id = patientTemplateBind.template_id 
+            AND pushTemplateItem.push_content = pushRecord.push_content
+        <include refid="whereCondition"/>
+        ORDER BY pushRecord.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="countQuery" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM push_record pushRecord
+        LEFT JOIN patient_template_bind patientTemplateBind ON pushRecord.bind_id = patientTemplateBind.id
+        LEFT JOIN mini_patient miniPatient ON pushRecord.patient_id = miniPatient.id
+        LEFT JOIN push_template pushTemplate ON patientTemplateBind.template_id = pushTemplate.id
+        LEFT JOIN push_template_item pushTemplateItem ON pushTemplateItem.template_id = patientTemplateBind.template_id 
+            AND pushTemplateItem.push_content = pushRecord.push_content
+        <include refid="whereCondition"/>
+    </select>
+
+    <!-- 列表查询（不分页） -->
+    <select id="listQuery" resultType="com.medlink.comm.module.push_record.entity.PushRecord">
+        SELECT pushRecord.*
+        , patientTemplateBind.bind_no AS bindNo
+        , miniPatient.real_name AS realName
+        , pushTemplate.template_name AS templateName
+        , pushTemplateItem.stage_name AS stageName
+        FROM push_record pushRecord
+        LEFT JOIN patient_template_bind patientTemplateBind ON pushRecord.bind_id = patientTemplateBind.id
+        LEFT JOIN mini_patient miniPatient ON pushRecord.patient_id = miniPatient.id
+        LEFT JOIN push_template pushTemplate ON patientTemplateBind.template_id = pushTemplate.id
+        LEFT JOIN push_template_item pushTemplateItem ON pushTemplateItem.template_id = patientTemplateBind.template_id 
+            AND pushTemplateItem.push_content = pushRecord.push_content
+        <include refid="whereCondition"/>
+        ORDER BY pushRecord.create_time DESC
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="getById" resultType="com.medlink.comm.module.push_record.entity.PushRecord">
+        SELECT pushRecord.*
+        , patientTemplateBind.bind_no AS bindNo
+        , miniPatient.real_name AS realName
+        , pushTemplate.template_name AS templateName
+        , pushTemplateItem.stage_name AS stageName
+        FROM push_record pushRecord
+        LEFT JOIN patient_template_bind patientTemplateBind ON pushRecord.bind_id = patientTemplateBind.id
+        LEFT JOIN mini_patient miniPatient ON pushRecord.patient_id = miniPatient.id
+        LEFT JOIN push_template pushTemplate ON patientTemplateBind.template_id = pushTemplate.id
+        LEFT JOIN push_template_item pushTemplateItem ON pushTemplateItem.template_id = patientTemplateBind.template_id 
+            AND pushTemplateItem.push_content = pushRecord.push_content
+        WHERE pushRecord.id = #{id}
+    </select>
+
+</mapper>

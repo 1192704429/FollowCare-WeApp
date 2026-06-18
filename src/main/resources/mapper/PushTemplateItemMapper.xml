@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.medlink.comm.module.push_template_item.mapper.PushTemplateItemMapper">
+
+    <sql id="whereCondition">
+        <where>
+            <if test="entity.id != null">
+                AND pushTemplateItem.id = #{entity.id}
+            </if>
+            <if test="entity.templateId != null">
+                AND pushTemplateItem.template_id = #{entity.templateId}
+            </if>
+            <if test="entity.stageName != null and entity.stageName != ''">
+                AND pushTemplateItem.stage_name LIKE CONCAT('%', #{entity.stageName}, '%')
+            </if>
+            <if test="entity.templateName != null and entity.templateName != ''">
+                AND pushTemplate.template_name LIKE CONCAT('%', #{entity.templateName}, '%')
+            </if>
+        </where>
+    </sql>
+
+    <!-- 分页查询 -->
+    <select id="pageQuery" resultType="com.medlink.comm.module.push_template_item.entity.PushTemplateItem">
+        SELECT pushTemplateItem.*
+        , pushTemplate.template_name AS templateName
+        FROM push_template_item pushTemplateItem
+        LEFT JOIN push_template pushTemplate ON pushTemplateItem.template_id = pushTemplate.id
+        <include refid="whereCondition"/>
+        ORDER BY pushTemplateItem.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="countQuery" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM push_template_item pushTemplateItem
+        LEFT JOIN push_template pushTemplate ON pushTemplateItem.template_id = pushTemplate.id
+        <include refid="whereCondition"/>
+    </select>
+
+    <!-- 列表查询（不分页） -->
+    <select id="listQuery" resultType="com.medlink.comm.module.push_template_item.entity.PushTemplateItem">
+        SELECT pushTemplateItem.*
+        , pushTemplate.template_name AS templateName
+        FROM push_template_item pushTemplateItem
+        LEFT JOIN push_template pushTemplate ON pushTemplateItem.template_id = pushTemplate.id
+        <include refid="whereCondition"/>
+        ORDER BY pushTemplateItem.create_time DESC
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="getById" resultType="com.medlink.comm.module.push_template_item.entity.PushTemplateItem">
+        SELECT pushTemplateItem.*
+        , pushTemplate.template_name AS templateName
+        FROM push_template_item pushTemplateItem
+        LEFT JOIN push_template pushTemplate ON pushTemplateItem.template_id = pushTemplate.id
+        WHERE pushTemplateItem.id = #{id}
+    </select>
+
+</mapper>
